@@ -19,6 +19,7 @@ package cmd
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"net"
@@ -587,6 +588,7 @@ func mount(c *cli.Context) error {
 	// stage 2: need the volume name to check if it's already mounted
 	// stage 3: the real service process
 	if stage != 1 {
+		logger.Infof("******* stage %d: Loading metadata from %s", stage, addr)
 		metaCli = meta.NewClient(addr, metaConf)
 		format, err = metaCli.Load(true)
 		if err != nil {
@@ -670,6 +672,14 @@ func mount(c *cli.Context) error {
 		updateFormat(c)(fmt)
 		store.UpdateLimit(fmt.UploadLimit, fmt.DownloadLimit)
 	})
+	formatJSON, _ := json.MarshalIndent(format, "", "  ")
+	logger.Infof("****** format:%s", formatJSON)
+	metaConfJSON, _ := json.MarshalIndent(metaConf, "", "  ")
+	logger.Infof("****** metaConf:%s", metaConfJSON)
+	chunkConfJSON, _ := json.MarshalIndent(chunkConf, "", "  ")
+	logger.Infof("****** chunkConf:%s", chunkConfJSON)
+	vfsConfJSON, _ := json.MarshalIndent(vfsConf, "", "  ")
+	logger.Infof("****** vfsConf:%s", vfsConfJSON)
 	v := vfs.NewVFS(vfsConf, metaCli, store, registerer, registry)
 	installHandler(metaCli, mp, v, blob)
 	v.UpdateFormat = updateFormat(c)
