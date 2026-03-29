@@ -600,6 +600,7 @@ func mount(c *cli.Context) error {
 	vfsConf := getVfsConf(c, metaConf, format, chunkConf)
 	setFuseOption(c, format, vfsConf)
 	if stage == 0 || stage == 3 {
+		logger.Infof("******* stage %d: Creating object storage", stage)
 		blob, err = NewReloadableStorage(format, metaCli, updateFormat(c))
 		if err != nil {
 			return fmt.Errorf("object storage: %s", err)
@@ -609,6 +610,7 @@ func mount(c *cli.Context) error {
 	}
 
 	if stage < 3 {
+		logger.Infof("******* stage %d", stage)
 		// supervisor serves no user request
 		if metaCli != nil {
 			if err = metaCli.Shutdown(); err != nil {
@@ -644,6 +646,7 @@ func mount(c *cli.Context) error {
 		os.Setenv("JFS_SUPERVISOR", strconv.Itoa(os.Getppid()))
 		return launchMount(c, mp, vfsConf)
 	} else if runtime.GOOS == "windows" && c.Bool("background") {
+		logger.Warnf("Running in background is not fully supported on Windows, it will run in foreground instead")
 		daemonRun(c, addr, vfsConf)
 		return nil
 	}
